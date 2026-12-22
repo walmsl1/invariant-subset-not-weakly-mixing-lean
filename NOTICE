@@ -1,0 +1,32 @@
+A Lean 4 verification of "An invertible Hilbert space counterexample to the invariant subset problem
+which is not weakly mixing"
+Copyright 2026 David Walmsley
+
+This project is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+
+Code adapted from another project
+---------------------------------
+
+This project contains code adapted from anthropics/formal-math
+(https://github.com/anthropics/formal-math), folder isp-hilbert-spaces/:
+
+  InvSubset/Gadget/Reach.lean — `rescale'` and `reach_of_qual'` are adapted from
+  `rescale_phase` and `reach_of_qual` in Minimal/Lemma2Reach.lean. They are modified to produce
+  polynomials with bounds on the degree, the coefficients and the norm.
+
+The structure `HTower` in StatementAppendix.lean is similar in form to the structure `Tower` in
+Minimal/Tower.lean of the same folder, and has some of the same field names.
+
+Notice in the header of the original files:
+
+  Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  SPDX-License-Identifier: Apache-2.0
+
+From the NOTICE file of isp-hilbert-spaces/ (the part that concerns the code above):
+
+  isp-hilbert-spaces: a Lean 4 formalization of "A counterexample to the invariant subspace problem on l^2"
+  Copyright 2026 Anthropic, PBC
+
+  This product is licensed under the Apache License, Version 2.0 (see LICENSE).

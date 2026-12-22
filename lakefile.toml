@@ -1,0 +1,33 @@
+name = "InvSubset"
+defaultTargets = ["Statement", "StatementAppendix", "Challenge", "Solution", "InvSubset"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.34.1"
+
+# Trusted: the statement of Theorem 1.1. Imports Mathlib only.
+[[lean_lib]]
+name = "Statement"
+
+# Trusted: the statement of Appendix A, with the definition of a tower. Imports `Statement` only; `Statement` does
+# not import it. The proof of Theorem 1.1 uses its part 1 (blocks, tests, towers).
+[[lean_lib]]
+name = "StatementAppendix"
+
+# The claimed theorems with `sorry`, for Comparator. Nothing imports this.
+[[lean_lib]]
+name = "Challenge"
+
+# The same theorems, proved from the development, for Comparator.
+[[lean_lib]]
+name = "Solution"
+
+# The development. The glob builds every module under `InvSubset/`; there is no root import file, so
+# a new file needs no other edit.
+[[lean_lib]]
+name = "InvSubset"
+globs = ["InvSubset.+"]

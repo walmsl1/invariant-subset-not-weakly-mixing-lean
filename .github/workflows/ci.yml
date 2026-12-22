@@ -1,0 +1,56 @@
+# Runs when this project is the root of a repository. It checks what README.md, "How to check it", describes:
+# the word `sorry` occurs in Challenge.lean only, the project builds, and the two theorems of Solution.lean
+# depend on the three standard axioms only.
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and axioms
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Source check (sorry, axiom, native_decide)
+        run: |
+          set -euo pipefail
+          # `sorry` may occur in Challenge.lean only: there it stands for the two proofs.
+          if grep -rnw --include='*.lean' -e 'sorry' . | grep -v '^\./Challenge\.lean:'; then
+            echo "::error::the word 'sorry' occurs outside Challenge.lean"; exit 1
+          fi
+          test "$(grep -cE '^\s*sorry\s*$' Challenge.lean)" -eq 2
+          # No axiom is declared, and no proof is delegated to the compiler.
+          if grep -rnE --include='*.lean' -e '^\s*(private\s+|protected\s+)?axiom\s' -e '\b(native_decide|sorryAx)\b' .; then
+            echo "::error::an axiom declaration, native_decide or sorryAx occurs in the sources"; exit 1
+          fi
+
+      # Installs the toolchain of `lean-toolchain`, fetches compiled Mathlib, and runs `lake build`.
+      # `.lake` is not saved to the GitHub cache: with compiled Mathlib it does not fit on the runner's disk a
+      # second time. So every run builds the whole project, from compiled Mathlib.
+      - uses: leanprover/lean-action@v1
+        with:
+          use-github-cache: "false"
+
+      - name: Axioms of the two theorems
+        run: |
+          set -euo pipefail
+          printf 'import Solution\n#print axioms Solution.mainTheorem\n#print axioms Solution.appendixA\n' \
+            | lake env lean --stdin | tee axioms.txt
+          expected="depends on axioms: [propext, Classical.choice, Quot.sound]"
+          test "$(grep -c 'depends on axioms' axioms.txt)" -eq 2
+          test "$(grep -cF "$expected" axioms.txt)" -eq 2
+          grep -F "'Solution.mainTheorem' $expected" axioms.txt
+          grep -F "'Solution.appendixA' $expected" axioms.txt
